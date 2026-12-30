@@ -18,9 +18,14 @@ const map = new Map(keep.map(m => [m.id, m]));
 let ok = 0, fail = 0;
 for (const [l, [id, rounds]] of Object.entries(LIG)) for (const r of rounds) {
   const near = keep.some(m => m.l === l && m.r === r && Math.abs(m.at - now) < 48 * H);
-  if (!full && !near) continue;
+  const own = keep.filter(m => m.l === l && m.r === r);
+  const past = own.length && own.every(m => m.st === 'ft' && now - m.at > 72 * H);
+  if (past || (!full && !near)) continue;
   try {
-    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${id}&r=${r}&s=${season}`);
+    const url = `https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${id}&r=${r}&s=${season}`;
+    let res = await fetch(url);
+    // Sınır aşılırsa kaynağın istediği gibi bir dakikadan fazla bekle.
+    for (let i = 0; res.status === 429 && i < 2; i++) { await wait(70000); res = await fetch(url); }
     if (!res.ok) throw new Error(res.status);
     const ev = (await res.json()).events || []; ok++;
     const at = e => Date.parse(e.strTimestamp + 'Z');
@@ -29,7 +34,7 @@ for (const [l, [id, rounds]] of Object.entries(LIG)) for (const r of rounds) {
     if (ev.length) for (const [k, m] of map) if (m.l === l && m.r === r) map.delete(k);
     for (const e of ev) if (at(e)) map.set('t' + e.idEvent, { id: 't' + e.idEvent, l, r, at: at(e), h: e.strHomeTeam, a: e.strAwayTeam, s: [num(e.intHomeScore), num(e.intAwayScore)], st: status(e), ...(tbc && { tbc: 1 }) });
   } catch (e) { fail++; console.log('Alınamadı', l, r, e.message); }
-  await wait(2300);
+  await wait(5000);
 }
 // Avrupa'da yalnızca Süper Lig takımlarının maçları kalsın.
 const tr = new Set([...map.values()].filter(m => m.l === 'sl').flatMap(m => [m.h, m.a]));
