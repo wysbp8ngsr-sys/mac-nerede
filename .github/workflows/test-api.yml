@@ -1,0 +1,16 @@
+name: API testi
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/test-api.mjs', '.github/workflows/test-api.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/test-api.mjs
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
