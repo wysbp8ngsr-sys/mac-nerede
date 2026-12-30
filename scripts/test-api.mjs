@@ -1,19 +1,15 @@
-// API-Football erişim testi. Anahtarı asla yazdırmaz.
-const key = process.env.API_FOOTBALL_KEY?.trim();
-if (!key) { console.log('ANAHTAR YOK'); process.exit(1); }
-const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-const paths = ['status', 'leagues?id=203&current=true', 'fixtures?league=203&season=2026',
-  ...[0, 1, 2, 7].map(n => `fixtures?date=${day(n)}`)];
+// TheSportsDB ücretsiz erişim testi (herkese açık anahtar: 123)
+const paths = ['search_all_leagues.php?c=Turkey&s=Soccer', 'eventsnextleague.php?id=4339', 'eventsseason.php?id=4339&s=2026-2027',
+  ...[17, 18, 19, 20].map(r => `eventsround.php?id=4339&r=${r}&s=2026-2027`),
+  'eventsround.php?id=4480&r=7&s=2026-2027', 'eventsround.php?id=4480&r=8&s=2026-2027', 'eventsround.php?id=4481&r=7&s=2026-2027', 'eventsnext.php?id=133807'];
 for (const p of paths) {
-  const r = await fetch('https://v3.football.api-sports.io/' + p, { headers: { 'x-apisports-key': key } });
-  const j = await r.json();
-  console.log('\n==', p, r.status, 'sonuç:', j.results, 'hata:', JSON.stringify(j.errors));
-  if (p === 'status') console.log(JSON.stringify({ plan: j.response?.subscription?.plan, requests: j.response?.requests }));
-  else if (p.startsWith('leagues')) console.log(JSON.stringify(j.response?.[0]?.seasons));
-  else {
-    const f = j.response || [];
-    const tr = f.filter(x => x.league.country === 'Turkey');
-    console.log('Türkiye maçları:', tr.length, JSON.stringify(tr.slice(-3).map(x => [x.fixture.date, x.league.name, x.teams.home.name, x.teams.away.name])));
-  }
-  await new Promise(s => setTimeout(s, 7000));
+  try {
+    const r = await fetch('https://www.thesportsdb.com/api/v1/json/123/' + p);
+    const j = JSON.parse(await r.text());
+    const f = j.events || j.countries || j.countrys || [];
+    console.log('\n==', p, r.status, 'adet:', f.length);
+    if (p.startsWith('search')) console.log(JSON.stringify(f.map(x => [x.idLeague, x.strLeague])));
+    else for (const x of f) console.log([x.strLeague, x.strTimestamp, x.strHomeTeam, x.strAwayTeam, x.intHomeScore, x.intAwayScore, x.strStatus].join(' | '));
+  } catch (e) { console.log('\n==', p, 'HATA', e.message); }
+  await new Promise(s => setTimeout(s, 2500));
 }
