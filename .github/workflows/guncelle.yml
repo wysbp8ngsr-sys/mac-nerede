@@ -29,6 +29,7 @@ jobs:
           git add site/data.json
           git diff --cached --quiet || git commit -m "Fikstür güncellendi"
           git pull --rebase && git push
+      - run: node scripts/sayfalar.mjs
       - id: pages
         name: GitHub Pages açık mı
         run: gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1 && echo "acik=evet" >> "$GITHUB_OUTPUT" || echo "Pages henüz açık değil"
