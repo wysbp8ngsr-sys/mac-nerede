@@ -2,7 +2,11 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maç Nerede</title>
-<meta name="claude:search" content="Maçların saatini ve Türkiye'de hangi kanalda yayınlandığını gösteren site. Ziyaretçi gün ve takım seçer, lige göre süzer, skor tahmini yapıp puan toplar ve listeyi WhatsApp'ta paylaşır. Sarı zeminli, televizyon çizimli maç yayın rehberi.">
+<meta name="description" content="Süper Lig ve Türk takımlarının Avrupa maçları saat kaçta, hangi kanalda? Günün maçları, puan durumu, geri sayım ve skor tahmini.">
+<meta property="og:title" content="Maç Nerede: Maç saat kaçta, hangi kanalda?"><meta property="og:description" content="Süper Lig ve Avrupa maçlarının saati, kanalı ve puan durumu."><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR">
+<meta name="theme-color" content="#ffd21f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd21f'/%3E%3Cpath d='M32 20 20 8M32 20 44 8' stroke='%2315151a' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='9' y='19' width='46' height='35' rx='8' fill='%2315151a'/%3E%3Cpath d='M15 25h17v23H15z' fill='%23d3122f'/%3E%3Cpath d='M32 25h17v23H32z' fill='%231746ff'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Maçların saatini ve Türkiye'de hangi kanalda yayınlandığını gösteren site. Ziyaretçi gün ve takım seçer, lige göre süzer, puan durumuna bakar, skor tahmini yapıp puan toplar ve listeyi WhatsApp'ta paylaşır. Sarı zeminli, televizyon çizimli maç yayın rehberi.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17171c);--ink:light-dark(#15151a,#f6f5f0);--soft:light-dark(#5b5b66,#b4b3bd);--line:light-dark(#e3e2dc,#35353f);--card:light-dark(#f6f5ef,#23232b);--sun:#ffd21f;--blue:light-dark(#1746ff,#8da4ff);--onblue:light-dark(#fff,#10131f);--red:light-dark(#d3122f,#ff8291)}
@@ -41,7 +45,7 @@ h1{font-size:clamp(34px,6vw,52px)}
 @media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}nav{gap:14px;margin-bottom:12px}nav b{width:100%}nav a{padding:4px 0 8px}}
 </style>
 <header class="band hero">
-<nav><b>Maç Nerede</b><a href="#maclar">Maçlar</a><a href="#kanallar">Kanallar</a><a href="#lig">Tahminlerin</a></nav>
+<nav><b>Maç Nerede</b><a href="#maclar">Maçlar</a><a href="#puan">Puan durumu</a><a href="#kanallar">Kanallar</a><a href="#lig">Tahminlerin</a></nav>
 <div class="top">
 <div><h1>Maç saat kaçta, hangi kanalda?</h1>
 <label class="pick" for="team">Takımını seç, sıradaki maçını göster<select id="team"></select></label></div>
@@ -84,6 +88,22 @@ h1{font-size:clamp(34px,6vw,52px)}
 <div id="list" aria-live="polite"></div>
 <div class="share" id="share"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp'ta paylaş</a><button class="btn b2" id="copy">Listeyi kopyala</button></div>
 </section>
+
+<style>
+#puan{background:var(--card)}
+#puan table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+#puan th{font-size:13px;font-weight:500;color:var(--soft);text-align:right;padding:6px 4px}
+#puan td{text-align:right;padding:9px 4px;border-top:1px solid var(--line)}
+#puan th:nth-child(2),#puan td:nth-child(2){text-align:left}
+#puan td:first-child{width:28px;color:var(--soft)}#puan td:last-child{font-weight:800;font-size:18px}
+#puan .tm{font-size:16px;padding:0}#puan .tm svg{width:22px}
+#puan tr.me td{background:var(--sun);color:#15151a}
+#puan .note{margin-top:14px}
+@media(max-width:560px){#puan .tm{font-size:15px;gap:6px}#puan td,#puan th{padding-inline:3px}#puan td:first-child{width:22px}}
+</style>
+<section class="band" id="puan"><h2>Süper Lig puan durumu</h2>
+<table><thead><tr><th><span aria-label="Sıra">#</span></th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr></thead><tbody id="tab"></tbody></table>
+<p class="note">Biten maçların sonuçlarından hesaplanır. Varsa puan silme cezaları dahil değildir.</p></section>
 
 <style>
 #kanallar{background:#1746ff;color:#fff}
@@ -142,11 +162,21 @@ function hero(){
 function tick(){if(!next)return;const s=Math.floor((next.at-Date.now())/1000);if(s<0){hero();list();return}
  const p=n=>String(n).padStart(2,'0'),g=Math.floor(s/86400);$('cd').textContent=(g?g+' gün ':'')+p(Math.floor(s%86400/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)}
 
+// Puan durumu. Eşitlikte iki takımın maçları tamamlandıysa ikili averaj, yoksa genel averaj.
+function table(){
+ const G=M.filter(m=>m.l=='sl'&&m.st=='ft'&&m.s[0]!=null);
+ const calc=g=>{const R={};for(const m of g)[[m.h,0],[m.a,1]].forEach(([k,i])=>{const r=R[k]??={k,o:0,g:0,b:0,m:0,at:0,av:0,p:0},d=m.s[i]-m.s[1-i];r.o++;r.at+=m.s[i];r.av+=d;if(d>0){r.g++;r.p+=3}else if(d)r.m++;else{r.b++;r.p++}});return R};
+ const all=calc(G),A=Object.values(all),gen=(a,b)=>b.av-a.av||b.at-a.at||a.k.localeCompare(b.k,'tr'),by={};
+ for(const r of A)(by[r.p]??=[]).push(r);
+ const rows=Object.keys(by).map(Number).sort((a,b)=>b-a).flatMap(p=>{const t=by[p],n=new Set(t.map(r=>r.k)),g=G.filter(m=>n.has(m.h)&&n.has(m.a));
+  if(t.length<2||g.length<t.length*(t.length-1))return t.sort(gen);const h=calc(g);return t.sort((a,b)=>h[b.k].p-h[a.k].p||h[b.k].av-h[a.k].av||gen(a,b))});
+ $('tab').innerHTML=rows.map((r,i)=>`<tr${r.k==S.team?' class="me"':''}><td>${i+1}</td><td><div class="tm">${kit(r.k)}${esc(r.k.replace('İstanbul ',''))}</div></td><td>${r.o}</td><td>${r.g}</td><td>${r.b}</td><td>${r.m}</td><td>${r.av>0?'+':''}${String(r.av).replace('-','−')}</td><td>${r.p}</td></tr>`).join('');
+}
 // Gün şeridi: son maç günü, bugün ve sıradaki maç günleri
 function days(){const t=today(),a=[...new Set(M.map(m=>dayOf(m.at)))].sort((x,y)=>x-y);return [...a.filter(d=>d<t).slice(-2),t,...a.filter(d=>d>t).slice(0,12)]}
 const shown=()=>f=='mine'?M.filter(m=>dayOf(m.at)>=today()&&mine(m)).slice(0,10):M.filter(m=>dayOf(m.at)==day&&(f=='all'||f=='eu'&&/cl|el|ko/.test(m.l)||f==m.l));
 const cal=m=>{const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(m.h+' - '+m.a)+'&dates='+z(m.at)+'/'+z(m.at+2*H)+'&details='+encodeURIComponent(L[m.l][0]+', '+L[m.l][1])};
-const text=()=>(f=='mine'?S.team+' maçları':long(day)+' maçları')+'\n'+shown().map(m=>`${f=='mine'?fmt(dayOf(m.at),{day:'numeric',month:'long'})+' ':''}${m.tbc?'saat belli değil':clock(m)} ${m.h} - ${m.a} | ${L[m.l][1]}`).join('\n');
+const text=()=>(f=='mine'?S.team+' maçları':long(day)+' maçları')+'\n'+shown().map(m=>`${f=='mine'?fmt(dayOf(m.at),{day:'numeric',month:'long'})+' ':''}${m.tbc?'saat belli değil':clock(m)} ${m.h} - ${m.a} | ${L[m.l][1]}`).join('\n')+(/claude/.test(location.hostname)||location.protocol=='file:'?'':'\n\n'+location.origin+location.pathname);
 function list(){
  $('days').innerHTML=days().map(d=>`<button class="day" id="d${d}" data-d="${d}" aria-pressed="${f!='mine'&&d==day}"><b>${lab(d)}</b><small>${fmt(d,{day:'numeric',month:'long'})}</small></button>`).join('');
  $('chips').innerHTML=[['all','Tümü'],...(S.team?[['mine',S.team]]:[]),['sl','Süper Lig'],['eu','Avrupa'],['tk','Türkiye Kupası']].map(([k,n])=>`<button class="chip" id="f-${k}" data-f="${k}" aria-pressed="${f==k}">${esc(n)}</button>`).join('');
@@ -170,7 +200,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='copy'){const r=t=>{b.textContent=t;setTimeout(()=>b.textContent='Listeyi kopyala',1800)};try{navigator.clipboard.writeText(text()).then(()=>r('Kopyalandı'),()=>r('Kopyalanamadı'))}catch{r('Kopyalanamadı')}return}
  else return;
  const x=[$('days').scrollLeft,$('chips').scrollLeft];list();$('days').scrollLeft=x[0];$('chips').scrollLeft=x[1];$(b.id)?.focus({preventScroll:true})});
-$('team').addEventListener('change',e=>{S.team=e.target.value;f=S.team?'mine':'all';open='';save();hero();list()});
+$('team').addEventListener('change',e=>{S.team=e.target.value;f=S.team?'mine':'all';open='';save();hero();list();table()});
 
 async function load(first){
  try{const r=await fetch('data.json?'+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const j=await r.json();
@@ -179,7 +209,7 @@ async function load(first){
    if(!T.includes(S.team))S.team='';$('team').innerHTML='<option value="">Tüm takımlar</option>'+T.map(k=>`<option>${esc(k)}</option>`).join('');$('team').value=S.team;if(S.team)f='mine';
    day=days().find(d=>d>=today()&&M.some(m=>dayOf(m.at)==d))??today()}
   $('upd').textContent='Son güncelleme: '+new Date(upd).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(Date.now()-upd>D?'. Bilgiler eski olabilir.':'');
-  hero();list();
+  hero();list();table();
   if(first){const b=$('d'+day);if(b)$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-16}
  }catch{if(first){$('scr').innerHTML='<div class="info"><p>Maçlar yüklenemedi. Sayfayı yenile.</p></div>';$('upd').textContent=''}}
 }
